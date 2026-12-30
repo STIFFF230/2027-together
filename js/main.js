@@ -3,6 +3,8 @@ import { nevar } from "./nieve.js";
 import { cargar, enPublico } from "./datos.js";
 import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js";
 import { Polvora } from "./polvora.js";
+import { armarContrato } from "./contrato.js";
+import { pedirFirma } from "./firma.js";
 
 // Medianoche del 31 de diciembre, hora de Colombia.
 const ABRE = Date.parse("2027-01-01T00:00:00-05:00");
@@ -64,20 +66,21 @@ boton.addEventListener("click", async () => {
 });
 
 const parrafo = (clase, texto) => { const p = document.createElement("p"); if (clase) p.className = clase; p.textContent = texto; return p; };
-let momentos, hilo;
+let momentos, hilo, contrato, cielo;
 async function montar() {
   $("#intro h2").textContent = datos.intro.titulo; $("#intro p").textContent = datos.intro.texto;
   momentos = crearMomentos($("#momentos"), datos.momentos);
   $("#ano-texto").textContent = datos.ano.texto; $("#planes-titulo").textContent = datos.ano.planes;
   momentos.push(...crearPlanes($("#planes"), datos.planes, momentos.length));
   $("#papel").append(parrafo("para", datos.carta.para), ...datos.carta.parrafos.map((t) => parrafo("", t)), parrafo("firma", datos.carta.firma));
+  contrato = await armarContrato($("#contrato"), datos.contrato, celebrar);
   $("#cierre").textContent = datos.cierre; $("#final").hidden = true;
   await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
   scrollTo(0, 0);
 }
 function camino() {
   const noche = $("#noche"), ano = $("#ano"), final = $("#final");
-  const cielo = new Polvora($("#cielo"), { noche: () => final.getBoundingClientRect().top < 0 && !final.hidden ? 0 : Math.max(0, Math.min(1, (innerHeight * .55 - noche.getBoundingClientRect().top) / (innerHeight * .5))) });
+  cielo = new Polvora($("#cielo"), { noche: () => final.getBoundingClientRect().top < 0 && !final.hidden ? 0 : Math.max(0, Math.min(1, (innerHeight * .55 - noche.getBoundingClientRect().top) / (innerHeight * .5))) });
   new IntersectionObserver(([e]) => { cielo.activa = e.isIntersecting; }, { rootMargin: "-55% 0px -20% 0px" }).observe(ano);
   ano.addEventListener("click", (e) => cielo.lanzar(e.clientX, e.clientY));
   // Cada plan que aparece se celebra; el cumpleaños, más.
@@ -89,6 +92,12 @@ function camino() {
   });
 }
 
+// La pólvora pasa por encima del papel mientras se celebra la firma.
+function celebrar() {
+  const c = $("#cielo"); c.classList.add("encima"); setTimeout(() => c.classList.remove("encima"), 6500);
+  [0, 350, 800, 1300, 1900, 2500].forEach((ms, i) => setTimeout(() => cielo.lanzar(innerWidth * [.5, .25, .75, .4, .65, .5][i], innerHeight * [.28, .2, .24, .4, .16, .3][i], { tipo: "corazon" }), ms));
+}
+
 $("#sobre").addEventListener("click", () => {
   const carta = $("#carta"); if (carta.classList.contains("abierta")) return;
   carta.classList.add("abierta");
@@ -96,7 +105,7 @@ $("#sobre").addEventListener("click", () => {
     const papel = $("#papel"), final = $("#final");
     // El papel ocupa el lugar del sobre; el hilo termina detrás.
     $("#sobre").style.cssText = "position:absolute;left:0;right:0;pointer-events:none"; $("#sobre").tabIndex = -1;
-    papel.hidden = false; final.hidden = false; papel.tabIndex = -1; papel.focus({ preventScroll: true });
+    papel.hidden = false; $("#contrato").hidden = false; contrato.mostrar(); final.hidden = false; papel.tabIndex = -1; papel.focus({ preventScroll: true });
     scrollTo({ top: papel.getBoundingClientRect().top + scrollY - 40, behavior: "smooth" });
     tejerFinal(final);
   }, 850);
@@ -125,3 +134,9 @@ addEventListener("resize", () => {
 });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !listo && !abierto && resto() === 0) alistar(); });
 tic();
+
+// Solo en local: ?mifirma abre la mesa para que quien hace el regalo deje su propia firma.
+if (q.has("mifirma")) promesa.then(async (d) => {
+  const trazos = await pedirFirma(d.contrato.el); if (!trazos) return;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(trazos)], { type: "application/json" })); a.download = "mi-firma.json"; a.click();
+});

@@ -32,13 +32,13 @@ const doble = (m) => m.flatMap((f) => { const x = [...f].map((c) => c + c).join(
 const pintar = (m, a, b) => m.map((f) => f.replaceAll(a, b));
 
 export class Tejido {
-  constructor(canvas) { this.canvas = canvas; this.ctx = canvas.getContext("2d"); this.medir(); }
+  constructor(canvas, medidas) { this.canvas = canvas; this.medidas = medidas; this.ctx = canvas.getContext("2d"); this.medir(); }
 
   medir() {
-    const W = this.W = this.canvas.clientWidth, H = this.H = this.canvas.clientHeight;
-    const d = this.d = Math.min(devicePixelRatio || 1, 2);
+    const { medidas: fijo } = this, W = this.W = fijo?.W ?? this.canvas.clientWidth, H = this.H = fijo?.H ?? this.canvas.clientHeight;
+    const d = this.d = fijo ? 1 : Math.min(devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(W * d); this.canvas.height = Math.round(H * d);
-    this.cw = Math.max(7, Math.min(W / 43, H / 78, 15)); this.rh = this.cw * 0.84;
+    this.cw = fijo?.cw ?? Math.max(7, Math.min(W / 43, H / 78, 15)); this.rh = this.cw * 0.84;
     this.cols = Math.ceil(W / this.cw); if (this.cols % 2 === 0) this.cols++;
     this.filas = Math.ceil(H / this.rh); this.x0 = (W - this.cols * this.cw) / 2;
     this.ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -91,6 +91,12 @@ export class Tejido {
       const c0 = Math.round((this.cols - 39) / 2);
       [...texto].forEach((n, i) => this.poner(m, CIFRAS[n], f, c0 + i * 6 + Math.floor(i / 2) * 2));
     } else this.centrar(m, doble(CORAZON), f - 1);
+    return m;
+  }
+
+  cinta(abajo) { // franja de corazones para el borde del contrato
+    const m = this.vacia();
+    this.franja(m, CORAZON, abajo ? this.filas - 8 : 2, 9); this.franja(m, abajo ? DIENTES_INV : [...DIENTES_INV].reverse(), abajo ? 0 : this.filas - 3);
     return m;
   }
 
@@ -158,6 +164,7 @@ export class Tejido {
       this.malla = m; if (quieto) { this.dibujar(m); return ok(); }
       const total = this.filas * this.cols, t0 = performance.now(); let i = 0;
       const paso = (t) => {
+        if (this.malla !== m) return ok(); // giraron el teléfono: ya se dibujó completo con otra medida
         const hasta = Math.min(total, Math.ceil(total * Math.max(0, t - t0) / ms));
         for (; i < hasta; i++) {
           const f = this.filas - 1 - Math.floor(i / this.cols), q = i % this.cols, c = f % 2 ? q : this.cols - 1 - q;

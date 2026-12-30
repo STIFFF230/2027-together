@@ -50,9 +50,29 @@
     </button>
     <article id="papel" hidden></article>
   </section>
+  <section id="contrato" hidden>
+    <article id="hoja"></article>
+    <div class="aceptar">
+      <label class="casilla"><input type="checkbox" id="acepto"><span id="acepto-texto"></span></label>
+      <button class="boton" id="firmar" type="button">Firmar</button>
+    </div>
+    <div class="guardar" hidden>
+      <button class="boton" id="descargar" type="button">Descargar PDF</button>
+      <button class="boton claro" id="compartir" type="button">Compartir</button>
+      <button id="refirmar" type="button">Firmar de nuevo</button>
+    </div>
+    <p id="mensaje" role="status"></p>
+  </section>
   </div>
   <section id="final"><canvas class="tela" aria-hidden="true"></canvas><canvas class="chispas" aria-hidden="true"></canvas><p class="etiqueta" id="cierre"></p></section>
 </main>
+<dialog id="mesa-firma" aria-label="Firma del contrato">
+  <div class="mesa">
+    <p class="ayuda"></p>
+    <div class="papelito"><canvas></canvas><span class="quien"></span></div>
+    <div class="mandos"><button class="cancelar" type="button">Cancelar</button><button class="borrar" type="button">Borrar</button><button class="listo boton" type="button">Listo</button></div>
+  </div>
+</dialog>
 <noscript>Esta página necesita JavaScript.</noscript>
 <script type="module" src="js/main.js"></script>
 </body>
