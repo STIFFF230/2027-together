@@ -25,12 +25,17 @@ export function crearMomentos(caja, momentos) {
     const s = el("section", "momento" + (m.hoy ? " es-hoy" : "") + (i % 2 ? " der" : ""));
     const letrero = el("h2", "letrero" + (m.hoy ? " hoy" : ""));
     letrero.append(el("b", "", m.grande), " ", el("span", "", m.chico));
-    const foto = el("figure", "foto"), marco = el("div", m.hoy ? "corazon-foto" : "marco");
-    if (m.chat) marco.append(crearChat(m.chat));
-    else if (m.img) { m.img.alt = m.alt || ""; if (m.encuadre) m.img.style.objectPosition = m.encuadre; marco.append(m.img); }
-    else marco.append(el("div", "hueco", `Foto ${i + 1}`));
-    if (m.hoy) marco.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 100 92" aria-hidden="true"><path d="${CORAZON}"/></svg>`);
-    foto.append(marco); s.append(letrero, foto);
+    const foto = el("figure", "foto"), marcos = (m.fotos || [null]).map((f) => {
+      const marco = el("div", m.hoy ? "corazon-foto" : `marco${f?.medio ? " medio" : ""}`);
+      if (m.chat) marco.append(crearChat(m.chat));
+      else if (f) { f.img.alt = f.alt || ""; if (f.encuadre) f.img.style.objectPosition = f.encuadre; marco.append(f.img); }
+      else marco.append(el("div", "hueco", `Foto ${i + 1}`));
+      return marco;
+    });
+    if (m.hoy) marcos[0].insertAdjacentHTML("beforeend", `<svg viewBox="0 0 100 92" aria-hidden="true"><path d="${CORAZON}"/></svg>`);
+    if (marcos.length > 1) foto.classList.add("varias");
+    if (m.proporcion) foto.style.setProperty("--p", m.proporcion);
+    foto.append(...marcos); s.append(letrero, foto);
     if (m.texto) s.append(el("p", "pie", m.texto));
     lista.append(s);
     return { s, letrero, foto, visto: false };

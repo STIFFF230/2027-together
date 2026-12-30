@@ -43,7 +43,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .der .letrero { margin-left: auto; }
 .letrero b { display: block; font: 400 3.5rem/.95 var(--titulo); color: var(--lana); }
 .letrero span { display: block; font: 700 1.3rem/1.25 var(--texto); }
-.letrero.hoy b { font-size: 4rem; }
+.letrero.hoy b { font-size: 4rem; line-height: 1.15; }
 .ve-letrero .letrero { opacity: 1; animation: colgar 1.5s both; }
 @keyframes colgar {
   0% { opacity: 0; transform: rotate(-38deg) } 12% { opacity: 1 } 28% { transform: rotate(17deg) }
@@ -55,6 +55,9 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .foto.vista { -webkit-mask: none; mask: none; animation: none !important; }
 .marco { padding: 11px; background: var(--crema); --r: 7px; -webkit-mask: radial-gradient(circle closest-side, #000 96%, transparent) 0 0 / calc(var(--r)*2) calc(var(--r)*2) round, linear-gradient(#000 0 0) center / calc(100% - var(--r)*2) calc(100% - var(--r)*2) no-repeat; mask: radial-gradient(circle closest-side, #000 96%, transparent) 0 0 / calc(var(--r)*2) calc(var(--r)*2) round, linear-gradient(#000 0 0) center / calc(100% - var(--r)*2) calc(100% - var(--r)*2) no-repeat; }
 .momento:nth-child(odd) .marco { rotate: -1.2deg; } .momento:nth-child(even) .marco { rotate: 1.2deg; }
+.varias { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.varias .marco { grid-column: 1 / -1; padding: 9px; rotate: .8deg; } .varias .marco:nth-child(even) { rotate: -1.1deg; }
+.varias .medio { grid-column: auto; padding: 7px; --r: 5px; } .varias .medio img { aspect-ratio: var(--p, 3/4); object-fit: cover; }
 .marco img, .hueco { display: block; width: 100%; height: auto; }
 /* Captura de chat: los mensajes van llegando uno por uno. */
 .chat { background: #efe7dd; color: #111b21; font: 400 .9375rem/1.32 -apple-system, "Segoe UI", Roboto, system-ui, sans-serif; overflow: hidden; }
