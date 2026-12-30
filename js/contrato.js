@@ -1,5 +1,5 @@
-import { Tejido } from "./tejido.js?v=3";
-import { encajarFirma, pedirFirma } from "./firma.js?v=3";
+import { Tejido } from "./tejido.js?v=4";
+import { encajarFirma, pedirFirma } from "./firma.js?v=4";
 
 const GUARDADO = "contrato-2027", ARCHIVO = "Contrato de amor 2027.pdf";
 const el = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; };

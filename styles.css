@@ -163,12 +163,17 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .mandos button:disabled { opacity: .4; }
 
 /* ---------- Final ---------- */
-#final { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+#final { position: relative; height: 100svh; min-height: 740px; overflow: hidden; }
 #final[hidden] { display: none; }
 #final canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #final .chispas { pointer-events: none; }
-#cierre { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%); width: max-content; max-width: 84vw; text-wrap: balance; font: 400 1.3rem/1.25 var(--titulo); opacity: 0; transition: opacity .7s; }
-#final.tejido #cierre { opacity: 1; }
+#cierre { position: absolute; left: 50%; top: var(--y-cierre, 75%); transform: translate(-50%, -50%); width: max-content; max-width: min(86vw, 25rem); opacity: 0; transition: opacity .7s; }
+#cierre span { display: block; text-wrap: balance; font-size: 1.1rem; line-height: 1.35; opacity: 0; transform: translateY(6px); transition: opacity 1s ease-out, transform 1s ease-out; }
+#cierre span:nth-child(2) { margin: 8px 0 6px; font: 400 1.4rem/1.2 var(--titulo); color: #a81c2a; transition-delay: 2.6s; }
+#cierre span:nth-child(1) { transition-delay: .6s; }
+#cierre span:nth-child(3) { transition-delay: 4.4s; }
+#final.tejido #cierre, #final.tejido #cierre span { opacity: 1; transform: translateY(0); }
+#final.tejido #cierre { transform: translate(-50%, -50%); }
 
 @media (hover: hover) and (pointer: fine) { #abrir:hover { background: #8e1522; } }
 @media (prefers-reduced-motion: reduce) {

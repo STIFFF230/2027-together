@@ -29,6 +29,8 @@ const GRANDE = {
 const LETRAS = { T: ["ccc", ".c.", ".c.", ".c.", ".c."], O: ["ccc", "c.c", "c.c", "c.c", "ccc"], G: ["ccc", "c..", "c.c", "c.c", "ccc"], E: ["ccc", "c..", "cc.", "c..", "ccc"], H: ["c.c", "c.c", "ccc", "c.c", "c.c"], R: ["cc.", "c.c", "cc.", "c.c", "c.c"] };
 
 const doble = (m) => m.flatMap((f) => { const x = [...f].map((c) => c + c).join(""); return [x, x]; });
+// Le suma un punto de borde a un motivo, para que el corazón crezca al latir.
+const engordar = (m) => Array.from({ length: m.length + 2 }, (_, f) => Array.from({ length: m[0].length + 2 }, (_, c) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => (m[f - 1 + a]?.[c - 1 + b] ?? ".") !== ".") ? "c" : ".").join(""));
 const pintar = (m, a, b) => m.map((f) => f.replaceAll(a, b));
 
 export class Tejido {
@@ -100,15 +102,16 @@ export class Tejido {
     return m;
   }
 
-  final() {
-    const m = this.vacia(), f = Math.round(this.filas * 0.33);
+  final(latido) {
+    const m = this.vacia(), f = Math.round(this.filas * 0.24), franja = Math.round(this.filas * 0.86);
+    this.yCierre = (f + 40 + franja) / 2 * this.rh; // la etiqueta va centrada entre el corazón y la franja de abajo
     const ano = GRANDE[2].map((_, i) => [2, 0, 2, 7].map((n) => GRANDE[n][i]).join(".."));
     const palabra = LETRAS.T.map((_, i) => [..."TOGETHER"].map((l) => LETRAS[l][i]).join("."));
     this.apilar(m, 0, f - 3, 1);
     this.centrar(m, ano, f);
     this.centrar(m, palabra, f + 16);
-    this.centrar(m, pintar(doble(CORAZON), "c", "p"), f + 25);
-    this.apilar(m, this.filas, Math.round(this.filas * 0.86), -1);
+    const corazon = doble(CORAZON); this.centrar(m, pintar(latido ? engordar(corazon) : corazon, "c", "p"), f + (latido ? 24 : 25));
+    this.apilar(m, this.filas, franja, -1);
     return m;
   }
 

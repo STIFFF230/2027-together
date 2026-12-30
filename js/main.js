@@ -1,10 +1,10 @@
-import { Tejido } from "./tejido.js?v=3";
-import { nevar } from "./nieve.js?v=3";
-import { cargar, enPublico } from "./datos.js?v=3";
-import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js?v=3";
-import { Polvora } from "./polvora.js?v=3";
-import { armarContrato } from "./contrato.js?v=3";
-import { pedirFirma } from "./firma.js?v=3";
+import { Tejido } from "./tejido.js?v=4";
+import { nevar } from "./nieve.js?v=4";
+import { cargar, enPublico } from "./datos.js?v=4";
+import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js?v=4";
+import { Polvora } from "./polvora.js?v=4";
+import { armarContrato } from "./contrato.js?v=4";
+import { pedirFirma } from "./firma.js?v=4";
 
 // Medianoche del 31 de diciembre, hora de Colombia.
 const ABRE = Date.parse("2027-01-01T00:00:00-05:00");
@@ -78,7 +78,7 @@ async function montar() {
   momentos.push(...crearPlanes($("#planes"), datos.planes, momentos.length));
   $("#papel").append(parrafo("para", datos.carta.para), ...datos.carta.parrafos.map((t) => parrafo("", t)), parrafo("firma", datos.carta.firma));
   contrato = await armarContrato($("#contrato"), datos.contrato, celebrar);
-  $("#cierre").textContent = datos.cierre; $("#final").hidden = true;
+  $("#cierre").append(...[].concat(datos.cierre).map((t) => { const s = document.createElement("span"); s.textContent = t; return s; })); $("#final").hidden = true;
   await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
   scrollTo(0, 0);
 }
@@ -117,13 +117,21 @@ $("#sobre").addEventListener("click", () => {
 });
 
 let ultimo;
+const ubicarCierre = () => $("#final").style.setProperty("--y-cierre", `${ultimo.yCierre}px`);
 function tejerFinal(final) {
   new IntersectionObserver(async ([e], o) => {
     if (!e.isIntersecting) return; o.disconnect();
     ultimo = new Tejido(final.querySelector(".tela"));
-    await ultimo.tejer(ultimo.final(), 3800); final.classList.add("tejido");
-    const chispas = new Polvora(final.querySelector(".chispas"));
-    new IntersectionObserver(([v]) => { chispas.activa = v.isIntersecting; }, { threshold: .4 }).observe(final);
+    const tela = ultimo.final(); ubicarCierre();
+    await ultimo.tejer(tela, 3800); final.classList.add("tejido");
+    const chispas = new Polvora(final.querySelector(".chispas")); let aLaVista = false;
+    new IntersectionObserver(([v]) => { chispas.activa = aLaVista = v.isIntersecting; }, { threshold: .4 }).observe(final);
+    final.addEventListener("click", (e) => { const r = final.getBoundingClientRect(); chispas.lanzar(e.clientX - r.left, e.clientY - r.top, { tipo: "corazon" }); });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setInterval(() => { // el corazón tejido late
+      if (!aLaVista || document.hidden) return;
+      ultimo.cambiar(ultimo.final(true)); setTimeout(() => ultimo.cambiar(ultimo.final()), 330);
+    }, 1500);
   }, { threshold: .45 }).observe(final);
 }
 
@@ -134,7 +142,7 @@ addEventListener("resize", () => {
     const cambioAncho = innerWidth !== ancho; if (!cambioAncho && innerHeight === alto) return;
     ancho = innerWidth; alto = innerHeight;
     if (!abierto) { sueter.medir(); sueter.dibujar(sueter.portada(listo ? null : cifras())); acomodar(); }
-    else if (cambioAncho) { hilo?.retrazar(); if (ultimo) { ultimo.medir(); ultimo.dibujar(ultimo.final()); } }
+    else if (cambioAncho) { hilo?.retrazar(); if (ultimo) { ultimo.medir(); ultimo.dibujar(ultimo.final()); ubicarCierre(); } }
   }, 120);
 });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !listo && !abierto && resto() === 0) alistar(); });
