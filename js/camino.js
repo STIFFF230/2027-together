@@ -38,7 +38,7 @@ export function crearMomentos(caja, momentos) {
     foto.append(...marcos); s.append(letrero, foto);
     if (m.texto) s.append(el("p", "pie", m.texto));
     lista.append(s);
-    return { s, letrero, foto, visto: false };
+    return { s, letrero, foto, fiesta: m.fiesta, visto: false };
   });
 }
 

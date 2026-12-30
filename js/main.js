@@ -1,10 +1,10 @@
-import { Tejido } from "./tejido.js?v=2";
-import { nevar } from "./nieve.js?v=2";
-import { cargar, enPublico } from "./datos.js?v=2";
-import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js?v=2";
-import { Polvora } from "./polvora.js?v=2";
-import { armarContrato } from "./contrato.js?v=2";
-import { pedirFirma } from "./firma.js?v=2";
+import { Tejido } from "./tejido.js?v=3";
+import { nevar } from "./nieve.js?v=3";
+import { cargar, enPublico } from "./datos.js?v=3";
+import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js?v=3";
+import { Polvora } from "./polvora.js?v=3";
+import { armarContrato } from "./contrato.js?v=3";
+import { pedirFirma } from "./firma.js?v=3";
 
 // Medianoche del 31 de diciembre, hora de Colombia.
 const ABRE = Date.parse("2027-01-01T00:00:00-05:00");
@@ -88,7 +88,8 @@ function camino() {
   new IntersectionObserver(([e]) => { cielo.activa = e.isIntersecting; }, { rootMargin: "-55% 0px -20% 0px" }).observe(ano);
   ano.addEventListener("click", (e) => cielo.lanzar(e.clientX, e.clientY));
   // Cada plan que aparece se celebra; el cumpleaños, más.
-  hilo = tenderHilo($("#hilo"), historia, momentos, $("#sobre"), ({ plan, letrero }) => {
+  hilo = tenderHilo($("#hilo"), historia, momentos, $("#sobre"), ({ plan, letrero, fiesta }) => {
+    if (fiesta) setTimeout(celebrar, 1500); // un día especial del camino
     if (!plan) return;
     const r = letrero.getBoundingClientRect(), x = r.left + r.width / 2, opuesto = innerWidth - x;
     cielo.estallar(opuesto, r.top + 30, { tipo: "corazon", radio: 74 });
