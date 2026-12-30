@@ -1,10 +1,10 @@
-import { Tejido } from "./tejido.js";
-import { nevar } from "./nieve.js";
-import { cargar, enPublico } from "./datos.js";
-import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js";
-import { Polvora } from "./polvora.js";
-import { armarContrato } from "./contrato.js";
-import { pedirFirma } from "./firma.js";
+import { Tejido } from "./tejido.js?v=2";
+import { nevar } from "./nieve.js?v=2";
+import { cargar, enPublico } from "./datos.js?v=2";
+import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js?v=2";
+import { Polvora } from "./polvora.js?v=2";
+import { armarContrato } from "./contrato.js?v=2";
+import { pedirFirma } from "./firma.js?v=2";
 
 // Medianoche del 31 de diciembre, hora de Colombia.
 const ABRE = Date.parse("2027-01-01T00:00:00-05:00");

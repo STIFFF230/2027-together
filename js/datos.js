@@ -14,7 +14,7 @@ export async function cargar(alTenerTextos) {
   } else if (enPublico) throw new Error("sin clave");
 
   const datos = abrir ? JSON.parse(new TextDecoder().decode(await abrir("contenido"))) : await (await pedir("privado/contenido.json")).json();
-  alTenerTextos(datos); // los textos no esperan a las fotos
+  alTenerTextos?.(datos); // los textos no esperan a las fotos
   await Promise.all(datos.momentos.map(async (m) => {
     await Promise.all((m.fotos || []).map(async (f) => {
       f.img = await imagen(abrir ? URL.createObjectURL(new Blob([await abrir(f.src)], { type: "image/jpeg" })) : `privado/fotos/${f.src.split("/").map(encodeURIComponent).join("/")}`);
