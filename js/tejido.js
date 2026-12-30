@@ -84,15 +84,15 @@ export class Tejido {
     }
   }
 
-  portada(texto) { // texto: "HHMMSS" o null cuando ya se puede abrir
+  portada(texto, latido) { // texto: "HHMMSS" o null cuando ya se puede abrir
     const m = this.vacia(), f = this.fCifras = Math.round(this.filas * 0.52);
-    const alto = Math.ceil(88 / this.rh);
+    const alto = Math.ceil((texto ? 88 : 108) / this.rh);
     this.apilar(m, 0, f - alto * 2 + 3, 1);
     this.apilar(m, this.filas, f + 9 + Math.ceil(46 / this.rh), -1);
     if (texto) {
       const c0 = Math.round((this.cols - 39) / 2);
       [...texto].forEach((n, i) => this.poner(m, CIFRAS[n], f, c0 + i * 6 + Math.floor(i / 2) * 2));
-    } else this.centrar(m, doble(CORAZON), f - 1);
+    } else this.centrar(m, latido ? engordar(doble(CORAZON)) : doble(CORAZON), f - (latido ? 2 : 1));
     return m;
   }
 

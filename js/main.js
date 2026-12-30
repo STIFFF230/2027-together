@@ -1,10 +1,10 @@
-import { Tejido } from "./tejido.js?v=4";
-import { nevar } from "./nieve.js?v=4";
-import { cargar, enPublico } from "./datos.js?v=4";
-import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js?v=4";
-import { Polvora } from "./polvora.js?v=4";
-import { armarContrato } from "./contrato.js?v=4";
-import { pedirFirma } from "./firma.js?v=4";
+import { Tejido } from "./tejido.js?v=5";
+import { nevar } from "./nieve.js?v=5";
+import { cargar, enPublico } from "./datos.js?v=5";
+import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js?v=5";
+import { Polvora } from "./polvora.js?v=5";
+import { armarContrato } from "./contrato.js?v=5";
+import { pedirFirma } from "./firma.js?v=5";
 
 // Medianoche del 31 de diciembre, hora de Colombia.
 const ABRE = Date.parse("2027-01-01T00:00:00-05:00");
@@ -20,7 +20,7 @@ let listo = false, abierto = false, datos = null;
 let textos = null;
 const promesa = cargar((d) => {
   textos = d.portada;
-  if (listo) { if (!abierto) saludo.textContent = textos.abre; } else { saludo.textContent = textos.titulo; aviso.textContent = textos.texto; }
+  if (listo) { if (!abierto) invitar(); } else { saludo.textContent = textos.titulo; aviso.textContent = textos.texto; }
 }).then((d) => { datos = d; });
 promesa.catch(() => {});
 nevar($("#nieve"));
@@ -31,7 +31,7 @@ function cifras() { const s = resto(); return dos(Math.min(99, Math.floor(s / 36
 
 function acomodar() {
   const y = sueter.fCifras * sueter.rh;
-  portada.style.setProperty("--y-etiqueta", `${y - (listo ? 104 : 82)}px`);
+  portada.style.setProperty("--y-etiqueta", `${listo ? y - 22 - $("#etiqueta").offsetHeight / 2 : y - 82}px`);
   portada.style.setProperty("--y-unidades", `${y + 9 * sueter.rh + 8}px`);
   portada.style.setProperty("--ancho-digitos", `${41 * sueter.cw}px`);
 }
@@ -44,8 +44,21 @@ function tic() {
 }
 function alistar() {
   listo = true; portada.classList.add("listo");
-  sueter.dibujar(sueter.portada(null)); acomodar();
-  saludo.textContent = textos?.abre || "Ya es hora"; aviso.hidden = true; boton.hidden = false;
+  sueter.dibujar(sueter.portada(null)); invitar();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) latir();
+}
+// Los textos pueden llegar después de la medianoche: mientras tanto queda un saludo corto.
+function invitar() {
+  saludo.textContent = textos?.abre || "Ya es hora"; aviso.textContent = textos?.abreTexto || ""; aviso.hidden = !textos?.abreTexto; boton.hidden = false;
+  acomodar();
+}
+function latir() { // el corazón tejido late hasta que ella jala el hilo
+  const id = setInterval(() => {
+    if (portada.classList.contains("abriendo")) return clearInterval(id);
+    if (document.hidden) return;
+    sueter.cambiar(sueter.portada(null, true));
+    setTimeout(() => { if (!portada.classList.contains("abriendo")) sueter.cambiar(sueter.portada(null)); }, 330);
+  }, 1500);
 }
 
 boton.addEventListener("click", async () => {
@@ -57,7 +70,7 @@ boton.addEventListener("click", async () => {
     else { saludo.textContent = "No cargó completo"; aviso.textContent = "Revisa tu internet y vuelve a intentarlo"; boton.textContent = "Recargar"; boton.onclick = () => location.reload(); }
     return;
   }
-  portada.classList.add("abriendo");
+  portada.classList.add("abriendo"); sueter.dibujar(sueter.portada(null)); // corta un latido a medias
   await montar();
   const hebra = $("#hebra path"), W = innerWidth;
   await sueter.destejer(2600, (x, y, t) => {
