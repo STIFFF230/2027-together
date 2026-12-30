@@ -17,7 +17,7 @@ const portada = $("#portada"), historia = $("#historia"), saludo = $("#saludo"),
 const sueter = new Tejido($("#sueter"));
 let listo = false, abierto = false, datos = null;
 
-const promesa = cargar().then((d) => { datos = d; if (!listo) { saludo.textContent = d.portada.titulo; aviso.textContent = d.portada.texto; } });
+const promesa = cargar().then((d) => { datos = d; if (!listo) { saludo.textContent = d.portada.titulo; aviso.textContent = d.portada.texto; } else saludo.textContent = d.portada.abre; });
 promesa.catch(() => {});
 nevar($("#nieve"));
 
