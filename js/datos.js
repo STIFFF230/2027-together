@@ -4,7 +4,7 @@ export const enPublico = location.hostname.endsWith("github.io");
 const imagen = (src) => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error("No abrió una foto")); i.src = src; });
 const pedir = async (url) => { const r = await fetch(url, { cache: "no-cache" }); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r; };
 
-export async function cargar() {
+export async function cargar(alTenerTextos) {
   const texto = location.hash.slice(1);
   let abrir;
   if (texto) {
@@ -14,6 +14,7 @@ export async function cargar() {
   } else if (enPublico) throw new Error("sin clave");
 
   const datos = abrir ? JSON.parse(new TextDecoder().decode(await abrir("contenido"))) : await (await pedir("privado/contenido.json")).json();
+  alTenerTextos(datos); // los textos no esperan a las fotos
   await Promise.all(datos.momentos.map(async (m) => {
     await Promise.all((m.fotos || []).map(async (f) => {
       f.img = await imagen(abrir ? URL.createObjectURL(new Blob([await abrir(f.src)], { type: "image/jpeg" })) : `privado/fotos/${f.src.split("/").map(encodeURIComponent).join("/")}`);

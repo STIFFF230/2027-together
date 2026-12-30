@@ -17,7 +17,11 @@ const portada = $("#portada"), historia = $("#historia"), saludo = $("#saludo"),
 const sueter = new Tejido($("#sueter"));
 let listo = false, abierto = false, datos = null;
 
-const promesa = cargar().then((d) => { datos = d; if (!listo) { saludo.textContent = d.portada.titulo; aviso.textContent = d.portada.texto; } else saludo.textContent = d.portada.abre; });
+let textos = null;
+const promesa = cargar((d) => {
+  textos = d.portada;
+  if (listo) { if (!abierto) saludo.textContent = textos.abre; } else { saludo.textContent = textos.titulo; aviso.textContent = textos.texto; }
+}).then((d) => { datos = d; });
 promesa.catch(() => {});
 nevar($("#nieve"));
 
@@ -41,7 +45,7 @@ function tic() {
 function alistar() {
   listo = true; portada.classList.add("listo");
   sueter.dibujar(sueter.portada(null)); acomodar();
-  saludo.textContent = datos?.portada.abre || "Ya es hora"; aviso.hidden = true; boton.hidden = false;
+  saludo.textContent = textos?.abre || "Ya es hora"; aviso.hidden = true; boton.hidden = false;
 }
 
 boton.addEventListener("click", async () => {
