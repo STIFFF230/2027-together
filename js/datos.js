@@ -16,7 +16,7 @@ export async function cargar() {
   const datos = abrir ? JSON.parse(new TextDecoder().decode(await abrir("contenido"))) : await (await pedir("privado/contenido.json")).json();
   await Promise.all(datos.momentos.map(async (m) => {
     if (!m.foto) return;
-    const src = abrir ? URL.createObjectURL(new Blob([await abrir(m.foto)], { type: "image/jpeg" })) : `privado/fotos/${encodeURIComponent(m.foto)}`;
+    const src = abrir ? URL.createObjectURL(new Blob([await abrir(m.foto)], { type: "image/jpeg" })) : `privado/fotos/${m.foto.split("/").map(encodeURIComponent).join("/")}`;
     m.img = await imagen(src);
   }));
   return datos;
