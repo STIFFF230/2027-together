@@ -1,7 +1,8 @@
 import { Tejido } from "./tejido.js";
 import { nevar } from "./nieve.js";
 import { cargar, enPublico } from "./datos.js";
-import { crearMomentos, tenderHilo } from "./camino.js";
+import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js";
+import { Polvora } from "./polvora.js";
 
 // Medianoche del 31 de diciembre, hora de Colombia.
 const ABRE = Date.parse("2027-01-01T00:00:00-05:00");
@@ -67,13 +68,25 @@ let momentos, hilo;
 async function montar() {
   $("#intro h2").textContent = datos.intro.titulo; $("#intro p").textContent = datos.intro.texto;
   momentos = crearMomentos($("#momentos"), datos.momentos);
+  $("#ano-texto").textContent = datos.ano.texto; $("#planes-titulo").textContent = datos.ano.planes;
+  momentos.push(...crearPlanes($("#planes"), datos.planes, momentos.length));
   $("#papel").append(parrafo("para", datos.carta.para), ...datos.carta.parrafos.map((t) => parrafo("", t)), parrafo("firma", datos.carta.firma));
   $("#cierre").textContent = datos.cierre; $("#final").hidden = true;
   await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
   scrollTo(0, 0);
 }
 function camino() {
-  hilo = tenderHilo($("#hilo"), historia, momentos, $("#sobre"));
+  const noche = $("#noche"), ano = $("#ano"), final = $("#final");
+  const cielo = new Polvora($("#cielo"), { noche: () => final.getBoundingClientRect().top < 0 && !final.hidden ? 0 : Math.max(0, Math.min(1, (innerHeight * .55 - noche.getBoundingClientRect().top) / (innerHeight * .5))) });
+  new IntersectionObserver(([e]) => { cielo.activa = e.isIntersecting; }, { rootMargin: "-55% 0px -20% 0px" }).observe(ano);
+  ano.addEventListener("click", (e) => cielo.lanzar(e.clientX, e.clientY));
+  // Cada plan que aparece se celebra; el cumpleaños, más.
+  hilo = tenderHilo($("#hilo"), historia, momentos, $("#sobre"), ({ plan, letrero }) => {
+    if (!plan) return;
+    const r = letrero.getBoundingClientRect(), x = r.left + r.width / 2, opuesto = innerWidth - x;
+    cielo.estallar(opuesto, r.top + 30, { tipo: "corazon", radio: 74 });
+    if (plan.fiesta) [350, 800, 1300, 1900].forEach((ms, i) => setTimeout(() => cielo.lanzar(innerWidth * [.3, .72, .5, .25][i], innerHeight * [.2, .3, .16, .36][i]), ms));
+  });
 }
 
 $("#sobre").addEventListener("click", () => {
@@ -93,8 +106,10 @@ let ultimo;
 function tejerFinal(final) {
   new IntersectionObserver(async ([e], o) => {
     if (!e.isIntersecting) return; o.disconnect();
-    ultimo = new Tejido(final.querySelector("canvas"));
+    ultimo = new Tejido(final.querySelector(".tela"));
     await ultimo.tejer(ultimo.final(), 3800); final.classList.add("tejido");
+    const chispas = new Polvora(final.querySelector(".chispas"));
+    new IntersectionObserver(([v]) => { chispas.activa = v.isIntersecting; }, { threshold: .4 }).observe(final);
   }, { threshold: .45 }).observe(final);
 }
 

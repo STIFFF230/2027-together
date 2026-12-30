@@ -8,7 +8,7 @@ export function crearMomentos(caja, momentos) {
   caja.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="recorte-corazon" clipPathUnits="objectBoundingBox"><path transform="scale(.01 .01087)" d="${CORAZON}"/></clipPath></svg>`;
   const lista = el("div"); caja.append(lista);
   return momentos.map((m, i) => {
-    const s = el("section", "momento" + (m.hoy ? " es-hoy" : ""));
+    const s = el("section", "momento" + (m.hoy ? " es-hoy" : "") + (i % 2 ? " der" : ""));
     const letrero = el("h2", "letrero" + (m.hoy ? " hoy" : ""));
     letrero.append(el("b", "", m.grande), " ", el("span", "", m.chico));
     const foto = el("figure", "foto"), marco = el("div", m.hoy ? "corazon-foto" : "marco");
@@ -22,16 +22,28 @@ export function crearMomentos(caja, momentos) {
   });
 }
 
-function mostrar(m) {
+export function crearPlanes(caja, planes, desde) {
+  return planes.map((m, i) => {
+    const s = el("section", "plan" + ((desde + i) % 2 ? " der" : "") + (m.porvenir ? " porvenir" : "")), letrero = el("div", "letrero"), detalle = el("div", "detalle");
+    letrero.append(el("b", "", m.grande), " ", el("span", "", m.chico));
+    detalle.append(el("h3", "", m.titulo)); if (m.texto) detalle.append(el("p", "pie", m.texto));
+    s.append(letrero, detalle); caja.append(s);
+    return { s, letrero, plan: m, visto: false };
+  });
+}
+
+function mostrar(m, alMostrar) {
   if (m.visto) return; m.visto = true;
   const f = quieto ? 0 : 1;
   m.s.classList.add("ve-letrero");
+  alMostrar?.(m);
+  if (m.plan) { setTimeout(() => m.s.classList.add("ve-texto"), 800 * f); return; }
   setTimeout(() => m.s.classList.add("ve-foto"), 1100 * f);
   setTimeout(() => m.s.classList.add("ve-texto"), 2000 * f);
   setTimeout(() => m.foto.classList.add("vista"), 2500 * f);
 }
 
-export function tenderHilo(svg, historia, momentos, destino) {
+export function tenderHilo(svg, historia, momentos, destino, alMostrar) {
   let tramos = [], total = 0, dibujado = 0, antes = 0, ancho = 0;
   const y = (e) => { let t = 0; for (; e && e !== historia; e = e.offsetParent) t += e.offsetTop; return t; };
   const x = (e) => { let t = 0; for (; e && e !== historia; e = e.offsetParent) t += e.offsetLeft; return t; };
@@ -48,10 +60,16 @@ export function tenderHilo(svg, historia, momentos, destino) {
       const m = momentos[i], izq = i % 2 === 0, k = izq ? 1 : -1;
       const borde = m.s.offsetWidth / 2 + Math.min(24, W * .045), lado = W / 2 - k * borde;
       const fin = y(m.s) + m.s.offsetHeight, sig = hoyos[i + 1] || { x: x(destino) + destino.offsetWidth / 2, y: y(destino) + destino.offsetHeight * .5 };
+      const baja = `M${h.x} ${h.y}C${h.x - k * 20} ${h.y - 26} ${lado} ${h.y - 20} ${lado} ${h.y + 60}`;
+      if (m.plan) { d.push(`${baja}V${fin}C${lado} ${fin + 90} ${sig.x} ${sig.y - 100} ${sig.x} ${sig.y}`); return; }
       // Se va al borde, baja junto a la foto, dibuja un corazón y llega a la siguiente fecha.
       const cx = W / 2, cy = fin + 118, p = cy + 44, a = 82 * k, b = 46 * k;
-      d.push(`M${h.x} ${h.y}C${h.x - k * 20} ${h.y - 26} ${lado} ${h.y - 20} ${lado} ${h.y + 60}V${fin - 10}C${lado} ${fin + 120} ${cx - k * 60} ${p + 34} ${cx} ${p}` +
-        `C${cx + a} ${cy - 8} ${cx + b} ${cy - 74} ${cx} ${cy - 24}C${cx - b} ${cy - 74} ${cx - a} ${cy - 8} ${cx} ${p}C${cx + k * 50} ${p + 34} ${sig.x} ${sig.y - 70} ${sig.x} ${sig.y}`);
+      const otro = W / 2 + k * borde;
+      const llega = momentos[i + 1]?.plan // después de "hoy" cruza la noche por el borde, sin tapar el 2027
+        ? `C${cx + k * 50} ${p + 34} ${otro} ${p + 20} ${otro} ${p + 150}V${sig.y - 190}C${otro} ${sig.y - 90} ${sig.x} ${sig.y - 90} ${sig.x} ${sig.y}`
+        : `C${cx + k * 50} ${p + 34} ${sig.x} ${sig.y - 70} ${sig.x} ${sig.y}`;
+      d.push(`${baja}V${fin - 10}C${lado} ${fin + 120} ${cx - k * 60} ${p + 34} ${cx} ${p}` +
+        `C${cx + a} ${cy - 8} ${cx + b} ${cy - 74} ${cx} ${cy - 24}C${cx - b} ${cy - 74} ${cx - a} ${cy - 8} ${cx} ${p}${llega}`);
     });
     total = 0;
     tramos = d.map((ruta) => {
@@ -81,7 +99,7 @@ export function tenderHilo(svg, historia, momentos, destino) {
     tramos.forEach((t, i) => {
       const l = Math.max(0, Math.min(t.largo, dibujado - t.desde));
       if (l !== t.pintado) { t.pintado = l; t.ps.forEach((p) => { p.style.strokeDashoffset = t.largo - l; p.style.visibility = l > 0 ? "visible" : "hidden"; }); }
-      if (i < momentos.length && dibujado >= t.desde + t.largo - 1) mostrar(momentos[i]);
+      if (i < momentos.length && dibujado >= t.desde + t.largo - 1) mostrar(momentos[i], alMostrar);
     });
     requestAnimationFrame(paso);
   }

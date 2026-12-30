@@ -15,6 +15,8 @@ const clave = await subtle.importKey("raw", Buffer.from(texto, "base64url"), "AE
 
 const contenido = JSON.parse(readFileSync(join(privado, "contenido.json"), "utf8"));
 const faltan = contenido.momentos.filter((m) => !m.foto).length;
+const planes = contenido.planes.filter((p) => p.pendiente).length;
+if (planes && !process.argv.includes("--borrador")) { console.error(`Hay ${planes} planes por escribir en privado/contenido.json. Nada se cifró.`); process.exit(1); }
 if (faltan && !process.argv.includes("--borrador")) { console.error(`Faltan ${faltan} fotos en privado/contenido.json. Nada se cifró.`); process.exit(1); }
 
 rmSync(salida, { recursive: true, force: true }); mkdirSync(salida);

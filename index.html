@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23d9303d' d='M12 21C5 15 2 11.500 2 7.800A5.300 5.300 0 0 1 12 5.500 5.300 5.300 0 0 1 22 7.800C22 11.500 19 15 12 21z'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Delius&family=Yeseva+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Bebas+Neue&family=Delius&family=Imperial+Script&family=Yeseva+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="cerrado">
@@ -31,9 +31,17 @@
 </div>
 
 <main id="historia" inert>
+  <canvas id="cielo" aria-hidden="true"></canvas>
   <svg id="hilo" aria-hidden="true"></svg>
   <header id="intro"><h2></h2><p></p></header>
   <div id="momentos"></div>
+  <div id="noche">
+  <section id="ano">
+    <h2 aria-label="Feliz Año Nuevo 2027"><span class="feliz">Feliz Año Nuevo</span><span class="cifra">2027</span></h2>
+    <p id="ano-texto"></p>
+    <p class="toque">Toca el cielo</p>
+  </section>
+  <div id="planes"><h2 id="planes-titulo"></h2></div>
   <section id="carta">
     <button id="sobre" type="button">
       <span class="solapa"></span><span class="frente"></span>
@@ -42,7 +50,8 @@
     </button>
     <article id="papel" hidden></article>
   </section>
-  <section id="final"><canvas aria-hidden="true"></canvas><p class="etiqueta" id="cierre"></p></section>
+  </div>
+  <section id="final"><canvas class="tela" aria-hidden="true"></canvas><canvas class="chispas" aria-hidden="true"></canvas><p class="etiqueta" id="cierre"></p></section>
 </main>
 <noscript>Esta página necesita JavaScript.</noscript>
 <script type="module" src="js/main.js"></script>
