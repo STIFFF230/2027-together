@@ -1,0 +1,91 @@
+// El hilo rojo que baja por la página y une cada fecha con la siguiente.
+const NS = "http://www.w3.org/2000/svg";
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const el = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; };
+const CORAZON = "M50 92C18 66 0 48 0 27A27 27 0 0 1 50 13 27 27 0 0 1 100 27C100 48 82 66 50 92z";
+
+export function crearMomentos(caja, momentos) {
+  caja.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="recorte-corazon" clipPathUnits="objectBoundingBox"><path transform="scale(.01 .01087)" d="${CORAZON}"/></clipPath></svg>`;
+  const lista = el("div"); caja.append(lista);
+  return momentos.map((m, i) => {
+    const s = el("section", "momento" + (m.hoy ? " es-hoy" : ""));
+    const letrero = el("h2", "letrero" + (m.hoy ? " hoy" : ""));
+    letrero.append(el("b", "", m.grande), " ", el("span", "", m.chico));
+    const foto = el("figure", "foto"), marco = el("div", m.hoy ? "corazon-foto" : "marco");
+    if (m.img) { m.img.alt = m.alt || ""; if (m.encuadre) m.img.style.objectPosition = m.encuadre; marco.append(m.img); }
+    else marco.append(el("div", "hueco", `Foto ${i + 1}`));
+    if (m.hoy) marco.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 100 92" aria-hidden="true"><path d="${CORAZON}"/></svg>`);
+    foto.append(marco); s.append(letrero, foto);
+    if (m.texto) s.append(el("p", "pie", m.texto));
+    lista.append(s);
+    return { s, letrero, foto, visto: false };
+  });
+}
+
+function mostrar(m) {
+  if (m.visto) return; m.visto = true;
+  const f = quieto ? 0 : 1;
+  m.s.classList.add("ve-letrero");
+  setTimeout(() => m.s.classList.add("ve-foto"), 1100 * f);
+  setTimeout(() => m.s.classList.add("ve-texto"), 2000 * f);
+  setTimeout(() => m.foto.classList.add("vista"), 2500 * f);
+}
+
+export function tenderHilo(svg, historia, momentos, destino) {
+  let tramos = [], total = 0, dibujado = 0, antes = 0, ancho = 0;
+  const y = (e) => { let t = 0; for (; e && e !== historia; e = e.offsetParent) t += e.offsetTop; return t; };
+  const x = (e) => { let t = 0; for (; e && e !== historia; e = e.offsetParent) t += e.offsetLeft; return t; };
+
+  function trazar() {
+    const W = ancho = historia.clientWidth; svg.replaceChildren(); svg.style.height = `${historia.offsetHeight}px`;
+    const hoyos = momentos.map((m) => ({ x: x(m.letrero) + m.letrero.offsetWidth / 2, y: y(m.letrero) + 20 }));
+    const intro = historia.querySelector("#intro"), yi = y(intro.querySelector("p")) + intro.querySelector("p").offsetHeight;
+    const d = [];
+    // El hilo entra por el costado para no tapar el saludo.
+    const e = Math.max(10, W / 2 - 330), h0 = hoyos[0];
+    d.push(`M${W / 2} -20C${W / 2} 60 ${e} 30 ${e} 150V${yi}C${e} ${yi + 90} ${h0.x} ${h0.y - 110} ${h0.x} ${h0.y}`);
+    hoyos.forEach((h, i) => {
+      const m = momentos[i], izq = i % 2 === 0, k = izq ? 1 : -1;
+      const borde = m.s.offsetWidth / 2 + Math.min(24, W * .045), lado = W / 2 - k * borde;
+      const fin = y(m.s) + m.s.offsetHeight, sig = hoyos[i + 1] || { x: x(destino) + destino.offsetWidth / 2, y: y(destino) + destino.offsetHeight * .5 };
+      // Se va al borde, baja junto a la foto, dibuja un corazón y llega a la siguiente fecha.
+      const cx = W / 2, cy = fin + 118, p = cy + 44, a = 82 * k, b = 46 * k;
+      d.push(`M${h.x} ${h.y}C${h.x - k * 20} ${h.y - 26} ${lado} ${h.y - 20} ${lado} ${h.y + 60}V${fin - 10}C${lado} ${fin + 120} ${cx - k * 60} ${p + 34} ${cx} ${p}` +
+        `C${cx + a} ${cy - 8} ${cx + b} ${cy - 74} ${cx} ${cy - 24}C${cx - b} ${cy - 74} ${cx - a} ${cy - 8} ${cx} ${p}C${cx + k * 50} ${p + 34} ${sig.x} ${sig.y - 70} ${sig.x} ${sig.y}`);
+    });
+    total = 0;
+    tramos = d.map((ruta) => {
+      const ps = ["sombra", "lana", "brillo"].map((c) => { const p = document.createElementNS(NS, "path"); p.setAttribute("class", c); p.setAttribute("d", ruta); svg.append(p); return p; });
+      const largo = ps[0].getTotalLength(), n = Math.ceil(largo / 12), tabla = []; let max = -1e9;
+      for (let j = 0; j <= n; j++) { max = Math.max(max, ps[0].getPointAtLength(largo * j / n).y); tabla.push(max); }
+      ps.forEach((p) => { p.style.strokeDasharray = `${largo} ${largo + 20}`; });
+      const t = { ps, largo, desde: total, tabla, pintado: -1 }; total += largo; return t;
+    });
+  }
+
+  function meta() {
+    if (scrollY + innerHeight > y(destino) + destino.offsetHeight) return total;
+    const Y = scrollY + innerHeight * .7; let r = 0;
+    for (const t of tramos) {
+      if (t.tabla.at(-1) <= Y) { r = t.desde + t.largo; continue; }
+      let a = 0, b = t.tabla.length - 1; while (a < b) { const c = (a + b) >> 1; t.tabla[c] > Y ? b = c : a = c + 1; }
+      return Math.max(r, t.desde + t.largo * a / (t.tabla.length - 1));
+    }
+    return r;
+  }
+
+  function paso(ahora) {
+    const dt = Math.min(.05, (ahora - antes) / 1000); antes = ahora;
+    const m = meta();
+    if (m > dibujado) dibujado = quieto ? m : Math.min(m, dibujado + Math.max(60 * dt, (m - dibujado) * (1 - Math.exp(-5 * dt))));
+    tramos.forEach((t, i) => {
+      const l = Math.max(0, Math.min(t.largo, dibujado - t.desde));
+      if (l !== t.pintado) { t.pintado = l; t.ps.forEach((p) => { p.style.strokeDashoffset = t.largo - l; p.style.visibility = l > 0 ? "visible" : "hidden"; }); }
+      if (i < momentos.length && dibujado >= t.desde + t.largo - 1) mostrar(momentos[i]);
+    });
+    requestAnimationFrame(paso);
+  }
+
+  trazar(); requestAnimationFrame((t) => { antes = t; paso(t); });
+  return { retrazar() { const f = total ? dibujado / total : 0; trazar(); dibujado = f * total; }, get ancho() { return ancho; } };
+}
