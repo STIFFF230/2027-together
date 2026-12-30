@@ -4,6 +4,20 @@ const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const el = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; };
 const CORAZON = "M50 92C18 66 0 48 0 27A27 27 0 0 1 50 13 27 27 0 0 1 100 27C100 48 82 66 50 92z";
 
+// Recrea una conversación como captura de pantalla. "yo" es quien aparece a la derecha.
+function crearChat(c) {
+  const caja = el("div", "chat"), barra = el("div", "chat-barra"), hilo = el("div", "chat-hilo");
+  barra.append(el("i", "atras"), el("span", "avatar", c.contacto[0]), el("b", "", c.contacto)); hilo.append(el("span", "chat-dia", c.dia));
+  c.mensajes.forEach((m, i) => {
+    const mio = m.de === c.yo, sigue = c.mensajes[i - 1]?.de === m.de, g = el("div", `globo${mio ? " mio" : ""}${sigue ? " sigue" : ""}`);
+    g.style.setProperty("--i", i); g.append(el("span", "oculto", `${m.de}: `), el("span", "", m.texto));
+    const hora = el("time", "", m.hora);
+    if (mio) hora.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 18 11" aria-hidden="true"><path d="M1 6l3.5 3.5L11 1.5M7.5 8.5l1 1L16 1.5"/></svg>');
+    g.append(hora); hilo.append(g);
+  });
+  caja.append(barra, hilo); return caja;
+}
+
 export function crearMomentos(caja, momentos) {
   caja.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="recorte-corazon" clipPathUnits="objectBoundingBox"><path transform="scale(.01 .01087)" d="${CORAZON}"/></clipPath></svg>`;
   const lista = el("div"); caja.append(lista);
@@ -12,7 +26,8 @@ export function crearMomentos(caja, momentos) {
     const letrero = el("h2", "letrero" + (m.hoy ? " hoy" : ""));
     letrero.append(el("b", "", m.grande), " ", el("span", "", m.chico));
     const foto = el("figure", "foto"), marco = el("div", m.hoy ? "corazon-foto" : "marco");
-    if (m.img) { m.img.alt = m.alt || ""; if (m.encuadre) m.img.style.objectPosition = m.encuadre; marco.append(m.img); }
+    if (m.chat) marco.append(crearChat(m.chat));
+    else if (m.img) { m.img.alt = m.alt || ""; if (m.encuadre) m.img.style.objectPosition = m.encuadre; marco.append(m.img); }
     else marco.append(el("div", "hueco", `Foto ${i + 1}`));
     if (m.hoy) marco.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 100 92" aria-hidden="true"><path d="${CORAZON}"/></svg>`);
     foto.append(marco); s.append(letrero, foto);
