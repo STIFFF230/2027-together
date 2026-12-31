@@ -1,11 +1,11 @@
-import { Tejido } from "./tejido.js?v=7";
-import { nevar } from "./nieve.js?v=7";
-import { cargar, enPublico } from "./datos.js?v=7";
-import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js?v=7";
-import { Polvora } from "./polvora.js?v=7";
-import { callar, encender } from "./sonido.js?v=7";
-import { armarContrato } from "./contrato.js?v=7";
-import { pedirFirma } from "./firma.js?v=7";
+import { Tejido } from "./tejido.js?v=8";
+import { nevar } from "./nieve.js?v=8";
+import { cargar, enPublico } from "./datos.js?v=8";
+import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js?v=8";
+import { Polvora } from "./polvora.js?v=8";
+import { callar, encender } from "./sonido.js?v=8";
+import { armarContrato } from "./contrato.js?v=8";
+import { pedirFirma } from "./firma.js?v=8";
 
 // Medianoche del 31 de diciembre, hora de Colombia.
 const ABRE = Date.parse("2027-01-01T00:00:00-05:00");
@@ -153,6 +153,12 @@ function tejerFinal(final) {
     }, 1500);
   }, { threshold: .45 }).observe(final);
 }
+
+// Si el lienzo cambia de tamaño después de medirlo, se vuelve a dibujar para que no quede estirado.
+new ResizeObserver(() => {
+  const c = $("#sueter"); if (abierto || !c?.clientWidth || (c.clientWidth === sueter.W && c.clientHeight === sueter.H)) return;
+  sueter.medir(); sueter.dibujar(sueter.portada(listo ? null : cifras())); acomodar();
+}).observe($("#sueter"));
 
 let ancho = innerWidth, alto = innerHeight, espera;
 addEventListener("resize", () => {

@@ -30,5 +30,6 @@ export function nevar(canvas) {
   };
   medir(); let ancho = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidth; medir(); } });
+  new ResizeObserver(() => { if (canvas.clientHeight > h * 1.3) medir(); }).observe(canvas);
   requestAnimationFrame(paso);
 }

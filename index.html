@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Bebas+Neue&family=Delius&family=Imperial+Script&family=Yeseva+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body class="cerrado">
 <canvas id="nieve" aria-hidden="true"></canvas>
@@ -75,6 +75,10 @@
   </div>
 </dialog>
 <noscript>Esta página necesita JavaScript.</noscript>
-<script type="module" src="js/main.js?v=7"></script>
+<script type="module">
+// Safari no espera los estilos antes de correr los módulos: sin ellos, el tejido se mide mal y sale estirado.
+const lista = () => getComputedStyle(document.getElementById("portada")).position === "fixed";
+(function esperar(veces) { lista() || veces > 750 ? import("./js/main.js?v=8") : setTimeout(esperar, 20, veces + 1); })(0);
+</script>
 </body>
 </html>
