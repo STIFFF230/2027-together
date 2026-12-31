@@ -87,17 +87,23 @@ export class Sonido {
 
 // ---------- En la página ----------
 let s = null, callado = false;
-// Hay que llamarla dentro de un toque: los celulares no dejan sonar nada antes.
-export function encender() {
+// Intenta sonar apenas abre la página. Si el navegador no lo permite, arranca con el primer toque en cualquier parte.
+export function encender(alSonar) {
   if (s) return;
   try {
-    if (navigator.audioSession) navigator.audioSession.type = "playback"; // en iPhone suena aunque esté en silencio
-    const ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); s = new Sonido(ctx);
-    const t = ctx.currentTime; s.siguiente = t + 1.2; s.musica.gain.setValueAtTime(0, t); s.musica.gain.linearRampToValueAtTime(1.4, t + 5);
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(); s = new Sonido(ctx);
+    const t = ctx.currentTime; s.siguiente = t + .15; s.musica.gain.setValueAtTime(0, t); s.musica.gain.linearRampToValueAtTime(1.4, t + .4);
     s.programar(t + 6); setInterval(() => { if (ctx.state === "running") s.programar(ctx.currentTime + 6); }, 1000);
-    document.addEventListener("visibilitychange", () => { document.hidden ? ctx.suspend() : ctx.resume(); });
-    // Una llamada o la pantalla de descarga pueden cortar el audio: vuelve con el siguiente toque.
-    addEventListener("pointerup", () => { if (ctx.state !== "running" && !document.hidden) ctx.resume(); });
+    const avisar = () => { if (ctx.state === "running") alSonar?.(); }; ctx.addEventListener("statechange", avisar); avisar();
+    const despertar = () => {
+      if (ctx.state === "running" || document.hidden) return;
+      if (navigator.audioSession) navigator.audioSession.type = "playback"; // en iPhone suena aunque esté en silencio
+      ctx.resume().catch(() => {});
+    };
+    // Quedan puestos: una llamada o la pantalla de descarga pueden cortar el audio, y vuelve con el siguiente toque.
+    for (const e of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(e, despertar, { capture: true, passive: true });
+    document.addEventListener("visibilitychange", () => { document.hidden ? ctx.suspend() : ctx.resume().catch(() => {}); });
+    ctx.resume().catch(() => {});
   } catch (e) { console.warn("Sin sonido", e); s = null; }
 }
 export function callar(si) { callado = si; if (s) s.todo.gain.setTargetAtTime(si ? 0 : 1, s.ctx.currentTime, .12); }

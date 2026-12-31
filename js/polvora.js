@@ -1,4 +1,4 @@
-import { sonarEstallido, sonarSubida } from "./sonido.js?v=6";
+import { sonarEstallido, sonarSubida } from "./sonido.js?v=7";
 
 // Pólvora: cohetes que suben y estallan en forma de corazón, o en rueda con corazones en las puntas.
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;

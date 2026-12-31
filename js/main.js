@@ -1,11 +1,11 @@
-import { Tejido } from "./tejido.js?v=6";
-import { nevar } from "./nieve.js?v=6";
-import { cargar, enPublico } from "./datos.js?v=6";
-import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js?v=6";
-import { Polvora } from "./polvora.js?v=6";
-import { callar, encender } from "./sonido.js?v=6";
-import { armarContrato } from "./contrato.js?v=6";
-import { pedirFirma } from "./firma.js?v=6";
+import { Tejido } from "./tejido.js?v=7";
+import { nevar } from "./nieve.js?v=7";
+import { cargar, enPublico } from "./datos.js?v=7";
+import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js?v=7";
+import { Polvora } from "./polvora.js?v=7";
+import { callar, encender } from "./sonido.js?v=7";
+import { armarContrato } from "./contrato.js?v=7";
+import { pedirFirma } from "./firma.js?v=7";
 
 // Medianoche del 31 de diciembre, hora de Colombia.
 const ABRE = Date.parse("2027-01-01T00:00:00-05:00");
@@ -25,6 +25,7 @@ const promesa = cargar((d) => {
 }).then((d) => { datos = d; });
 promesa.catch(() => {});
 nevar($("#nieve"));
+encender(() => { $("#volumen").hidden = false; });
 
 const resto = () => Math.max(0, Math.ceil((abre - Date.now()) / 1000));
 const dos = (n) => String(n).padStart(2, "0");
@@ -63,7 +64,7 @@ function latir() { // el corazón tejido late hasta que ella jala el hilo
 }
 
 boton.addEventListener("click", async () => {
-  if (abierto) return; abierto = true; encender();
+  if (abierto) return; abierto = true;
   const original = boton.textContent; boton.textContent = "Un segundito…";
   try { await promesa; } catch (e) {
     aviso.hidden = false; abierto = false; boton.textContent = original;
@@ -79,7 +80,7 @@ boton.addEventListener("click", async () => {
     hebra.setAttribute("d", `M${W / 2} -20C${W / 2 + o * 2} ${y * .35} ${x - o * 2} ${y * .6} ${x} ${y}`);
   });
   portada.remove(); $('meta[name="theme-color"]').content = "#12352b";
-  document.body.classList.remove("cerrado"); historia.inert = false; $("#volumen").hidden = false;
+  document.body.classList.remove("cerrado"); historia.inert = false;
   camino();
 });
 
