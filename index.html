@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Bebas+Neue&family=Delius&family=Imperial+Script&family=Yeseva+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body class="cerrado">
 <canvas id="nieve" aria-hidden="true"></canvas>
@@ -30,6 +30,7 @@
   <p class="oculto" id="lector" role="timer"></p>
 </div>
 
+<button id="volumen" type="button" aria-label="Silenciar" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="bocina" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="ondas" d="M15 9a4.200 4.200 0 0 1 0 6M17.500 6.500a7.800 7.800 0 0 1 0 11"/><path class="tacha" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
 <main id="historia" inert>
   <canvas id="cielo" aria-hidden="true"></canvas>
   <svg id="hilo" aria-hidden="true"></svg>
@@ -74,6 +75,6 @@
   </div>
 </dialog>
 <noscript>Esta página necesita JavaScript.</noscript>
-<script type="module" src="js/main.js?v=5"></script>
+<script type="module" src="js/main.js?v=6"></script>
 </body>
 </html>

@@ -1,10 +1,11 @@
-import { Tejido } from "./tejido.js?v=5";
-import { nevar } from "./nieve.js?v=5";
-import { cargar, enPublico } from "./datos.js?v=5";
-import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js?v=5";
-import { Polvora } from "./polvora.js?v=5";
-import { armarContrato } from "./contrato.js?v=5";
-import { pedirFirma } from "./firma.js?v=5";
+import { Tejido } from "./tejido.js?v=6";
+import { nevar } from "./nieve.js?v=6";
+import { cargar, enPublico } from "./datos.js?v=6";
+import { crearMomentos, crearPlanes, tenderHilo } from "./camino.js?v=6";
+import { Polvora } from "./polvora.js?v=6";
+import { callar, encender } from "./sonido.js?v=6";
+import { armarContrato } from "./contrato.js?v=6";
+import { pedirFirma } from "./firma.js?v=6";
 
 // Medianoche del 31 de diciembre, hora de Colombia.
 const ABRE = Date.parse("2027-01-01T00:00:00-05:00");
@@ -62,7 +63,7 @@ function latir() { // el corazón tejido late hasta que ella jala el hilo
 }
 
 boton.addEventListener("click", async () => {
-  if (abierto) return; abierto = true;
+  if (abierto) return; abierto = true; encender();
   const original = boton.textContent; boton.textContent = "Un segundito…";
   try { await promesa; } catch (e) {
     aviso.hidden = false; abierto = false; boton.textContent = original;
@@ -78,7 +79,7 @@ boton.addEventListener("click", async () => {
     hebra.setAttribute("d", `M${W / 2} -20C${W / 2 + o * 2} ${y * .35} ${x - o * 2} ${y * .6} ${x} ${y}`);
   });
   portada.remove(); $('meta[name="theme-color"]').content = "#12352b";
-  document.body.classList.remove("cerrado"); historia.inert = false;
+  document.body.classList.remove("cerrado"); historia.inert = false; $("#volumen").hidden = false;
   camino();
 });
 
@@ -102,7 +103,7 @@ function camino() {
   ano.addEventListener("click", (e) => cielo.lanzar(e.clientX, e.clientY));
   // Cada plan que aparece se celebra; el cumpleaños, más.
   hilo = tenderHilo($("#hilo"), historia, momentos, $("#sobre"), ({ plan, letrero, fiesta }) => {
-    if (fiesta) setTimeout(celebrar, 1500); // un día especial del camino
+    if (fiesta) setTimeout(() => celebrar(fiesta === true ? 6 : fiesta), 1500); // los días especiales del camino
     if (!plan) return;
     const r = letrero.getBoundingClientRect(), x = r.left + r.width / 2, opuesto = innerWidth - x;
     cielo.estallar(opuesto, r.top + 30, { tipo: "corazon", radio: 74 });
@@ -111,10 +112,14 @@ function camino() {
 }
 
 // La pólvora pasa por encima del papel mientras se celebra la firma.
-function celebrar() {
+function celebrar(cuantos = 6) {
   const c = $("#cielo"); c.classList.add("encima"); setTimeout(() => c.classList.remove("encima"), 6500);
-  [0, 350, 800, 1300, 1900, 2500].forEach((ms, i) => setTimeout(() => cielo.lanzar(innerWidth * [.5, .25, .75, .4, .65, .5][i], innerHeight * [.28, .2, .24, .4, .16, .3][i], { tipo: "corazon" }), ms));
+  [0, 350, 800, 1300, 1900, 2500].slice(0, cuantos).forEach((ms, i) => setTimeout(() => cielo.lanzar(innerWidth * [.5, .25, .75, .4, .65, .5][i], innerHeight * [.28, .2, .24, .4, .16, .3][i], { tipo: "corazon" }), ms));
 }
+
+$("#volumen").addEventListener("click", (e) => {
+  const b = e.currentTarget, calla = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", calla); callar(calla);
+});
 
 $("#sobre").addEventListener("click", () => {
   const carta = $("#carta"); if (carta.classList.contains("abierta")) return;

@@ -1,3 +1,5 @@
+import { sonarEstallido, sonarSubida } from "./sonido.js?v=6";
+
 // Pólvora: cohetes que suben y estallan en forma de corazón, o en rueda con corazones en las puntas.
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const azar = (a, b) => a + Math.random() * (b - a), uno = (l) => l[Math.floor(Math.random() * l.length)];
@@ -45,10 +47,12 @@ export class Polvora {
   }
   lanzar(x = azar(.2, .8) * this.W, y = (Math.random() < .68 ? azar(.13, .27) : azar(.85, .9)) * this.H, opciones) {
     if (quieto) return;
+    if (opciones?.v !== 0) sonarSubida(x / this.W, opciones?.v);
     this.cohetes.push({ x0: x + azar(-1, 1) * Math.min(90, this.W * .22), y0: this.H + 20, x, y, t: 0, dura: azar(.85, 1.1), opciones });
   }
-  estallar(x, y, { tipo, radio } = {}) {
+  estallar(x, y, { tipo, radio, v = 1 } = {}) {
     if (quieto) return;
+    if (v) sonarEstallido(x / this.W, v);
     if (!tipo) tipo = this.turno++ % 3 === 2 ? "rueda" : "corazon";
     const R = radio || Math.min(this.W * .34, 190) * azar(.72, 1), [claro, fuerte] = uno(COLORES), ps = [];
     const sumar = (dx, dy, s, color, cola) => ps.push({ dx: dx * R, dy: dy * R, s, color, cola, f: azar(0, 6.3) });
@@ -65,7 +69,7 @@ export class Polvora {
     const dt = Math.min(.04, (t - this.antes) / 1000), { ctx, W, H } = this; this.antes = t;
     requestAnimationFrame((q) => this.paso(q));
     const n = this.noche ? this.noche() : 0;
-    if (this.activa && t > this.proximo && !document.hidden) { this.lanzar(); this.proximo = t + azar(1050, 1700); }
+    if (this.activa && t > this.proximo && !document.hidden) { this.lanzar(undefined, undefined, { v: Math.random() < .5 ? .4 : 0 }); this.proximo = t + azar(1050, 1700); }
     if (n <= 0 && !this.cohetes.length && !this.estallidos.length) { if (this.sucio) { ctx.clearRect(0, 0, W, H); this.sucio = false; } return; }
     ctx.clearRect(0, 0, W, H); this.sucio = true;
 

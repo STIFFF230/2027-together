@@ -52,6 +52,18 @@ export function crearPlanes(caja, planes, desde) {
   });
 }
 
+// Corazones que salen de la foto y suben.
+function soltarCorazones(m, n) {
+  if (quieto) return;
+  const { foto } = m;
+  for (let i = 0; i < n; i++) {
+    const c = el("i", "corazoncito"), t = 14 + Math.random() * 20; c.setAttribute("aria-hidden", "true");
+    c.innerHTML = `<svg viewBox="0 0 100 92"><path d="${CORAZON}"/></svg>`;
+    c.style.cssText = `left:${foto.offsetLeft + foto.offsetWidth * (.06 + Math.random() * .88) - t / 2}px;top:${foto.offsetTop + foto.offsetHeight * (.35 + Math.random() * .6)}px;width:${t}px;--dx:${Math.random() * 70 - 35}px;--sube:${-130 - Math.random() * 150}px;--g:${Math.random() * 50 - 25}deg;animation-delay:${i * .13}s;animation-duration:${2.4 + Math.random() * 1.4}s`;
+    c.addEventListener("animationend", () => c.remove()); m.s.append(c);
+  }
+}
+
 function mostrar(m, alMostrar) {
   if (m.visto) return; m.visto = true;
   const f = quieto ? 0 : 1;
@@ -60,7 +72,8 @@ function mostrar(m, alMostrar) {
   if (m.plan) { setTimeout(() => m.s.classList.add("ve-texto"), 800 * f); return; }
   setTimeout(() => m.s.classList.add("ve-foto"), 1100 * f);
   setTimeout(() => m.s.classList.add("ve-texto"), 2000 * f);
-  setTimeout(() => m.foto.classList.add("vista"), 2500 * f);
+  setTimeout(() => { m.foto.classList.add("vista"); soltarCorazones(m, 9); }, 2500 * f);
+  m.foto.addEventListener("click", () => soltarCorazones(m, 7));
 }
 
 export function tenderHilo(svg, historia, momentos, destino, alMostrar) {
